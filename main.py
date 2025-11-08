@@ -13,30 +13,44 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from pathlib import Path
 
-# 1) Create data template
-data = [
-    # ID, Year, Tasks (semicolon-separated), QC methods (semicolon-separated)
-    ("S1", 2017, "transcription", "redundancy;expert_review;guidelines_training"),
-    ("S2", 2016, "ocr_correction", "expert_review;redundancy"),
-    ("S3", 2019, "other_policy_ethics", "other"),
-    ("S4", 2018, "other_quality_framework", "expert_review;redundancy"),
-    ("S5", 2020, "image_annotation", "guidelines_training"),
-    ("S6", 2017, "image_annotation", "gamification_reputation;guidelines_training"),
-    ("S7", 2016, "transcription", "expert_review;redundancy"),
-    ("S8", 2021, "transcription", "ai_validation;expert_review"),
-    ("S9", 2019, "other_platform", "other"),
-    ("S10", 2015, "tagging_linked_data", "gamification_reputation;guidelines_training"),
-]
-
-# Extend placeholders (empty rows) for S11..S30 for new 2024–2025 papers
-for i in range(11, 31):
-    data.append((f"S{i}", "", "", ""))
-
-df = pd.DataFrame(data, columns=["ID", "Year", "Tasks", "QC_Methods"])
-
-# Save CSV template
+# 1) Read/create CSV template
 csv_path = Path("studies_template.csv")
-df.to_csv(csv_path, index=False)
+if not csv_path.exists():
+    # Create template with S1..S10 + placeholders for S11..S30
+    data = {
+        "Study_ID": [f"S{i}" for i in range(1, 31)],
+        "Year": [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024] + [""] * 20,
+        "Tasks": [
+            "transcription; image_annotation",
+            "ocr_correction",
+            "georeferencing; tagging_linked_data",
+            "transcription",
+            "image_annotation; other_policy_ethics",
+            "ocr_correction; georeferencing",
+            "tagging_linked_data",
+            "transcription; image_annotation",
+            "other_quality_framework",
+            "georeferencing"
+        ] + [""] * 20,
+        "QC_Methods": [
+            "redundancy",
+            "expert_review",
+            "guidelines_training",
+            "gamification_reputation",
+            "ai_validation",
+            "other",
+            "redundancy",
+            "expert_review",
+            "guidelines_training",
+            "gamification_reputation",
+            "ai_validation",
+            "other",
+        ] + [""] * 20
+    }
+    df = pd.DataFrame(data)
+    df.to_csv(csv_path, index=False)
+# Load the CSV
+df = pd.read_csv(csv_path)
 
 # Helper functions to compute counts
 def split_and_count(series):
@@ -78,7 +92,11 @@ label_map_tasks = {
     "tagging_linked_data": "Linked data/semantic tagging",
     "other_policy_ethics": "Other (policy/ethics)",
     "other_quality_framework": "Other (quality framework)",
-    "other_platform": "Other (platform/politics)"
+    "other_platform": "Other (platform/politics)",
+    "linking_context": "Linking context",
+    "other_engagement_analysis": "Other (engagement/analysis)",
+    "other_sustainability_modeling": "Other (sustainability/modeling)",
+    "storytelling": "Storytelling"
 }
 task_counts.index = [label_map_tasks.get(k, k) for k in task_counts.index]
 
